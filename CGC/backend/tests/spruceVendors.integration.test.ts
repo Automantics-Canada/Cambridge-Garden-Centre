@@ -93,7 +93,11 @@ describe('Spruce vendor codes (PostgreSQL)', { skip: !(confirmed && loopback) },
   it('reads codes the way Spruce prints them', () => {
     assert.equal(normaliseVendorCode(' examplev01 '), 'EXAMPLEV01');
     assert.equal(normaliseVendorCode('ABC.D-1_2'), 'ABC.D-1_2');
-    assert.equal(normaliseVendorCode('has space'), null);
+    assert.equal(normaliseVendorCode(' example c '), 'EXAMPLE C');
+    assert.equal(normaliseVendorCode('examples&g'), 'EXAMPLES&G');
+    assert.equal(normaliseVendorCode('has/slash'), null);
+    assert.equal(normaliseVendorCode('&LEADING'), null);
+    assert.equal(normaliseVendorCode('X'.repeat(33)), null);
     assert.equal(normaliseVendorCode(''), null);
     assert.equal(normaliseVendorCode(42), null);
   });

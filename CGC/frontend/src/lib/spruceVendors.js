@@ -2,9 +2,10 @@
  * Spruce vendor codes on the Supplier page.
  *
  * Same rule as the backend (spruceVendors.service.ts): upper-case letters,
- * digits and . _ -, up to 32 characters, as Spruce prints them.
+ * digits, spaces and & . _ -, up to 32 characters, as Spruce prints them
+ * (for example `EXAMPLE C` or `EXAMPLES&G`).
  */
-const CODE_PATTERN = /^[A-Z0-9][A-Z0-9._-]{0,31}$/;
+const CODE_PATTERN = /^[A-Z0-9][A-Z0-9 &._-]{0,31}$/;
 
 /** The code as Spruce prints it, or null when it cannot be one. */
 export function normaliseVendorCode(raw) {

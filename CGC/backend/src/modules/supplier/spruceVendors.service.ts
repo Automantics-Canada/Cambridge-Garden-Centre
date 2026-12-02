@@ -18,7 +18,13 @@ import { AuditActionType, AuditEntityType, type Prisma } from '@prisma/client';
 import { prisma } from '../../db/prisma.js';
 import { recomputeForPoNumbersSafely } from '../matching/matching.service.js';
 
-const CODE_PATTERN = /^[A-Z0-9][A-Z0-9._-]{0,31}$/;
+/**
+ * Spruce codes are not all compact: some carry a space or an ampersand
+ * (`EXAMPLE C`, `EXAMPLES&G`). The importer stores them trimmed and
+ * upper-cased with inner spaces kept, so the mapping must accept the same
+ * characters or those lines can never be linked.
+ */
+const CODE_PATTERN = /^[A-Z0-9][A-Z0-9 &._-]{0,31}$/;
 
 function failure(status: number, message: string): Error & { status: number } {
   return Object.assign(new Error(message), { status });
@@ -96,7 +102,7 @@ export const SpruceVendorService = {
   async addCode(supplierId: string, rawCode: unknown, userId: string) {
     const code = normaliseVendorCode(rawCode);
     if (!code) {
-      throw failure(400, 'Enter the vendor code exactly as Spruce prints it, e.g. EXAMPLEV01 (letters, digits, . _ -).');
+      throw failure(400, 'Enter the vendor code exactly as Spruce prints it, e.g. EXAMPLEV01 (letters, digits, spaces, & . _ -).');
     }
 
     const outcome = await prisma.$transaction(async (tx) => {
