@@ -4,7 +4,11 @@ import { describeUnmapped, mappedMessage, normaliseVendorCode, sortVendorCodes }
 describe('Spruce vendor codes', () => {
   it('reads codes the way Spruce prints them', () => {
     expect(normaliseVendorCode(' examplev01 ')).toBe('EXAMPLEV01');
-    expect(normaliseVendorCode('has space')).toBeNull();
+    expect(normaliseVendorCode(' example c ')).toBe('EXAMPLE C');
+    expect(normaliseVendorCode('examples&g')).toBe('EXAMPLES&G');
+    expect(normaliseVendorCode(' leading-space-only ')).toBe('LEADING-SPACE-ONLY');
+    expect(normaliseVendorCode('has/slash')).toBeNull();
+    expect(normaliseVendorCode('&LEADING')).toBeNull();
     expect(normaliseVendorCode('')).toBeNull();
   });
 
