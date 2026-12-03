@@ -20,6 +20,15 @@ describe('normaliseUnit', () => {
     }
   });
 
+  it("reads Spruce's MTD (tonnes delivered) as the metric tonne", () => {
+    for (const raw of ['MTD', 'mtd', ' MTD ']) {
+      assert.equal(normaliseUnit(raw), 'TONNE', `expected TONNE for ${JSON.stringify(raw)}`);
+    }
+    assert.deepEqual(compareUnits('METRIC TON', 'MTD'), { comparable: true, unit: 'TONNE' });
+    assert.deepEqual(compareUnits('MT', 'MTD'), { comparable: true, unit: 'TONNE' });
+    assert.equal(compareUnits('ton', 'MTD').comparable, false);
+  });
+
   it('keeps the metric tonne and the short ton apart', () => {
     // They differ by ~10%. Folding them together is the bug this file exists for.
     assert.equal(normaliseUnit('tonne'), 'TONNE');

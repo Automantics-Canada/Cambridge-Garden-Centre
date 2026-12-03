@@ -33,7 +33,7 @@ export const RATE_UNITS = [
 export const DEFAULT_RATE_UNIT = 'tonne';
 
 const UNIT_SPELLINGS = {
-  tonne: 'tonne', tonnes: 'tonne', mt: 'tonne', t: 'tonne', metricton: 'tonne', metrictons: 'tonne', metrictonne: 'tonne',
+  tonne: 'tonne', tonnes: 'tonne', mt: 'tonne', mtd: 'tonne', t: 'tonne', metricton: 'tonne', metrictons: 'tonne', metrictonne: 'tonne',
   shortton: 'short ton', shorttons: 'short ton', st: 'short ton',
   cy: 'cy', cuyd: 'cy', cubicyard: 'cy', cubicyards: 'cy', yd3: 'cy',
   m3: 'm3', cubicmetre: 'm3', cubicmetres: 'm3', cubicmeter: 'm3', cubicmeters: 'm3',
