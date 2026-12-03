@@ -31,6 +31,7 @@ describe('units', () => {
 
   it('maps known spellings to the form value', () => {
     expect(rateUnitValue('MT')).toBe('tonne');
+    expect(rateUnitValue('MTD')).toBe('tonne');
     expect(rateUnitValue('tonnes')).toBe('tonne');
     expect(rateUnitValue('short ton')).toBe('short ton');
     expect(rateUnitValue('SQFT')).toBe('sqft');

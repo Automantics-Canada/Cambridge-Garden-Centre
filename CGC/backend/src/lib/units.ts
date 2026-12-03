@@ -40,6 +40,12 @@ const UNIT_ALIASES: Record<string, CanonicalUnit> = {
   tonne: 'TONNE',
   tonnes: 'TONNE',
   mt: 'TONNE',
+  // Spruce prints `MTD` on order lines for tonnes delivered to site, against
+  // `MT` for tonnes picked up at the pit; the products themselves read
+  // "PitBlk (MT)" under either. Same tonne, so the same code. Without it every
+  // delivered aggregate line had an unrecognised unit and its quantity was
+  // never compared.
+  mtd: 'TONNE',
   't': 'TONNE',
   metricton: 'TONNE',
   metrictons: 'TONNE',
