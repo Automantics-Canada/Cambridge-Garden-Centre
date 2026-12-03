@@ -137,7 +137,7 @@ describe('Spruce vendor codes (PostgreSQL)', { skip: !(confirmed && loopback) },
     const mapping = await prisma.supplierSpruceVendor.findUniqueOrThrow({ where: { code: 'OTHERV01' } });
     assert.equal(mapping.supplierId, otherSupplierId);
 
-    assert.equal((await api('POST', '/api/spruce-vendors', { supplierId, code: 'not a code' })).status, 400);
+    assert.equal((await api('POST', '/api/spruce-vendors', { supplierId, code: 'not/a code' })).status, 400);
     assert.equal((await api('POST', '/api/spruce-vendors', { code: 'EXAMPLEV02' })).status, 400);
   });
 
