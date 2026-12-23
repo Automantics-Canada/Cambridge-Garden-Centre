@@ -17,24 +17,13 @@
 import { AuditActionType, AuditEntityType, type Prisma } from '@prisma/client';
 import { prisma } from '../../db/prisma.js';
 import { recomputeForPoNumbersSafely } from '../matching/matching.service.js';
+import { mapVendorCode } from './mapVendorCode.js';
+import { normaliseVendorCode } from './vendorCode.js';
 
-/**
- * Spruce codes are not all compact: some carry a space or an ampersand
- * (`EXAMPLE C`, `EXAMPLES&G`). The importer stores them trimmed and
- * upper-cased with inner spaces kept, so the mapping must accept the same
- * characters or those lines can never be linked.
- */
-const CODE_PATTERN = /^[A-Z0-9][A-Z0-9 &._-]{0,31}$/;
+export { normaliseVendorCode };
 
 function failure(status: number, message: string): Error & { status: number } {
   return Object.assign(new Error(message), { status });
-}
-
-/** The code as Spruce prints it, or null when it cannot be a vendor code. */
-export function normaliseVendorCode(raw: unknown): string | null {
-  if (typeof raw !== 'string') return null;
-  const code = raw.trim().toUpperCase();
-  return CODE_PATTERN.test(code) ? code : null;
 }
 
 export interface UnmappedVendorCode {
@@ -105,60 +94,7 @@ export const SpruceVendorService = {
       throw failure(400, 'Enter the vendor code exactly as Spruce prints it, e.g. EXAMPLEV01 (letters, digits, spaces, & . _ -).');
     }
 
-    const outcome = await prisma.$transaction(async (tx) => {
-      const supplier = await tx.supplier.findUnique({ where: { id: supplierId }, select: { id: true, name: true, active: true } });
-      if (!supplier) throw failure(404, 'Supplier not found');
-      if (!supplier.active) throw failure(409, `${supplier.name} is inactive. Activate it first.`);
-
-      const existing = await tx.supplierSpruceVendor.findUnique({
-        where: { code },
-        include: { supplier: { select: { name: true } } },
-      });
-      if (existing?.active && existing.supplierId !== supplierId) {
-        throw failure(409, `${code} already belongs to ${existing.supplier.name}. Remove it there first.`);
-      }
-      if (existing?.active && existing.supplierId === supplierId) {
-        return { mapping: existing, linkedLines: 0, poNumbers: [] as string[], changed: false };
-      }
-
-      const mapping = await tx.supplierSpruceVendor.upsert({
-        where: { code },
-        update: { supplierId, active: true },
-        create: { code, supplierId },
-      });
-
-      const unlinked = await tx.order.findMany({
-        where: { supplierId: null, vendorCode: { equals: code, mode: 'insensitive' } },
-        select: { id: true, poNumber: true },
-      });
-      if (unlinked.length > 0) {
-        await tx.order.updateMany({
-          where: { id: { in: unlinked.map((line) => line.id) }, supplierId: null },
-          data: { supplierId },
-        });
-      }
-
-      await tx.auditLog.create({
-        data: {
-          entityType: AuditEntityType.SUPPLIER,
-          entityId: supplierId,
-          actionType: AuditActionType.SPRUCE_VENDOR_MAPPED,
-          performedById: userId,
-          details: {
-            code,
-            ...(existing ? { previousSupplierId: existing.supplierId, wasRetired: !existing.active } : {}),
-            linkedLines: unlinked.length,
-          } as Prisma.InputJsonValue,
-        },
-      });
-
-      return {
-        mapping,
-        linkedLines: unlinked.length,
-        poNumbers: unlinked.flatMap((line) => (line.poNumber ? [line.poNumber] : [])),
-        changed: true,
-      };
-    });
+    const outcome = await prisma.$transaction((tx) => mapVendorCode(tx, { supplierId, code, userId }));
 
     if (outcome.poNumbers.length > 0) {
       void recomputeForPoNumbersSafely(outcome.poNumbers, `Vendor code ${code} mapped`);
