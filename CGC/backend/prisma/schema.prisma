@@ -871,6 +871,24 @@ model Product {
   unit      String   @default("ton")
 }
 
+/// One item of the client's Spruce inventory list. Separate from Product, whose
+/// unique names carry the rates: Spruce items often share a description and
+/// differ only by code.
+model InventoryItem {
+  /// The Spruce item code, trimmed and upper-cased.
+  code        String   @id
+  /// Empty when Spruce has none.
+  description String
+  category    String?
+  /// The primary vendor as Spruce prints it. Not a relation: a code may not be
+  /// mapped to a supplier yet. Null for items with no vendor.
+  vendorCode  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@index([vendorCode])
+}
+
 model Unit {
   id        String   @id @default(uuid()) @db.Uuid
   name      String   @unique

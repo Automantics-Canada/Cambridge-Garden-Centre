@@ -28,6 +28,7 @@
     "vendors:add": "tsx src/scripts/manageSpruceVendors.ts add",
     "vendors:deactivate": "tsx src/scripts/manageSpruceVendors.ts deactivate",
     "vendors:import": "tsx src/scripts/importVendorList.ts",
+    "inventory:import": "tsx src/scripts/importInventoryList.ts",
     "test:integration": "node scripts/run-tests.mjs integration",
     "test:all": "npm run test && npm run test:integration",
     "extraction:eval-set": "tsx tests/fixtures/makeEvalSet.ts"
