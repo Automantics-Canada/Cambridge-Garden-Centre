@@ -416,6 +416,7 @@ describe('product routes', () => {
   it('listing products and units is operations-only', () => {
     assertGuarded(productRouter, 'get', '/', OPERATIONS);
     assertGuarded(productRouter, 'get', '/units', OPERATIONS);
+    assertGuarded(productRouter, 'get', '/inventory', OPERATIONS);
     assert.equal(
       admittedRoles(effectiveChain(productRouter, 'get', '/'))?.includes('DRIVER'),
       false
