@@ -965,7 +965,7 @@ export async function matchInvoiceById(invoiceId: string): Promise<MatchDecision
 }
 
 /** Ceilings on one recompute, so a bad PO cannot pull the table into memory. */
-const RECOMPUTE_PO_LIMIT = 200;
+export const RECOMPUTE_PO_LIMIT = 200;
 const RECOMPUTE_SUBJECT_LIMIT = 500;
 
 /**
