@@ -5,6 +5,7 @@ import { Plus, Edit, Trash2, AlertCircle, Package, Settings } from 'lucide-react
 import toast from 'react-hot-toast';
 import { fetchProducts, createProduct, updateProduct, deleteProduct, fetchUnits, createCustomUnit, deleteCustomUnit, clearSuccess, clearError } from '../../store/productSlice';
 import Modal from '../../components/Modal';
+import InventoryList from '../../components/products/InventoryList';
 import { Skeleton } from '../../components/Skeleton';
 import { formatDate } from '../../lib/date';
 import {
@@ -21,6 +22,7 @@ import {
 export default function ProductPage() {
   const dispatch = useDispatch();
   const { products, units, loading, unitsLoading, error, success, successMessage } = useSelector((state) => state.products);
+  const [view, setView] = useState('products');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isUnitsModalOpen, setIsUnitsModalOpen] = useState(false);
   const [isAddingUnit, setIsAddingUnit] = useState(false);
@@ -150,8 +152,10 @@ export default function ProductPage() {
       <Motion.div variants={itemVariants}>
         <PageHeader
           title="Products"
-          subtitle="The materials you buy. Rates are attached to these names."
-          actions={
+          subtitle={view === 'products'
+            ? 'The materials you buy. Rates are attached to these names.'
+            : 'Every item on the Spruce inventory list, with its primary vendor.'}
+          actions={view === 'products' && (
             <div className="flex gap-2">
               <Button onClick={() => setIsUnitsModalOpen(true)}>
                 <Settings size={18} />
@@ -162,10 +166,24 @@ export default function ProductPage() {
                 Add product
               </Button>
             </div>
-          }
+          )}
         />
+        <div className="flex gap-2 mt-4" role="group" aria-label="Choose a list">
+          {[['products', 'Products'], ['inventory', 'Spruce inventory']].map(([key, label]) => (
+            <Button
+              key={key}
+              size="sm"
+              variant={view === key ? 'secondary' : 'ghost'}
+              aria-pressed={view === key}
+              onClick={() => setView(key)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
       </Motion.div>
 
+      {view === 'inventory' ? <InventoryList /> : (<>
       <Motion.div variants={itemVariants}>
         <Card className="p-4">
           <Input
@@ -253,6 +271,7 @@ export default function ProductPage() {
           )}
         </Card>
       </Motion.div>
+      </>)}
 
       <Modal
         isOpen={isModalOpen}

@@ -59,7 +59,7 @@ export interface Options {
   help: boolean;
 }
 
-export function parseOptions(argv: string[]): Options {
+export function parseOptions(argv: string[], usage: string = USAGE): Options {
   const options: Options = { file: null, apply: false, confirmHost: null, plan: null, help: false };
   for (const arg of argv) {
     if (arg === '--apply') options.apply = true;
@@ -67,7 +67,7 @@ export function parseOptions(argv: string[]): Options {
     else if (arg.startsWith('--confirm-host=')) options.confirmHost = arg.slice('--confirm-host='.length).trim() || null;
     else if (arg.startsWith('--plan=')) options.plan = arg.slice('--plan='.length).trim() || null;
     else if (!arg.startsWith('-') && options.file === null) options.file = arg;
-    else throw new Refusal(`Unknown argument: ${arg}\n${USAGE}`);
+    else throw new Refusal(`Unknown argument: ${arg}\n${usage}`);
   }
   return options;
 }
